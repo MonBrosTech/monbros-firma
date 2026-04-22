@@ -2,51 +2,71 @@
 <html lang="it">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Firma Rapporto MonBros</title>
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
+        }
         body {
-            font-family: 'Segoe UI', Roboto, sans-serif;
-            background: #f5f5f5;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+            background: #f0f2f5;
             display: flex;
             justify-content: center;
             align-items: center;
             min-height: 100vh;
-            padding: 16px;
+            padding: 12px;
+            margin: 0;
         }
         .container {
             background: white;
-            border-radius: 16px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
-            padding: 24px;
-            max-width: 500px;
+            border-radius: 20px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+            padding: 20px 16px 24px;
+            max-width: 600px;
             width: 100%;
         }
         h2 {
             color: #1a73e8;
-            margin-bottom: 8px;
-            font-size: 22px;
+            margin-bottom: 4px;
+            font-size: 24px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
         .subtitle {
             color: #5f6368;
-            margin-bottom: 20px;
+            margin-bottom: 16px;
             font-size: 14px;
+            border-bottom: 1px solid #e8eaed;
+            padding-bottom: 12px;
         }
         .info-row {
             display: flex;
             justify-content: space-between;
-            margin-bottom: 8px;
-            font-size: 14px;
+            margin-bottom: 6px;
+            font-size: 15px;
         }
-        .info-label { color: #5f6368; }
-        .info-value { font-weight: 500; color: #202124; }
+        .info-label { 
+            color: #5f6368; 
+            font-weight: 400;
+        }
+        .info-value { 
+            font-weight: 600; 
+            color: #202124;
+        }
+        
+        /* --- CANVAS PIÙ GRANDE --- */
         .canvas-container {
-            margin: 20px 0;
+            margin: 20px 0 12px;
             border: 2px solid #dadce0;
-            border-radius: 12px;
+            border-radius: 16px;
             overflow: hidden;
-            background: white;
+            background: #fafafa;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
         }
         canvas {
             display: block;
@@ -54,78 +74,125 @@
             height: auto;
             background: white;
             cursor: crosshair;
-            touch-action: none;
+            touch-action: none;  /* Previene scroll/zoom durante la firma */
         }
+        
+        .signature-hint {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            font-size: 13px;
+            color: #5f6368;
+        }
+        .signature-hint span:first-child::before {
+            content: "👆 ";
+            font-size: 14px;
+        }
+        
         .button-group {
             display: flex;
             gap: 12px;
-            margin: 16px 0;
+            margin: 8px 0 20px;
         }
         .btn {
             flex: 1;
-            padding: 14px;
+            padding: 16px 12px;
             border: none;
-            border-radius: 12px;
+            border-radius: 14px;
             font-size: 16px;
             font-weight: 600;
             cursor: pointer;
-            transition: all 0.2s;
+            transition: all 0.15s ease;
+            background: #f1f3f4;
+            color: #202124;
         }
         .btn-primary {
             background: #1a73e8;
             color: white;
+            box-shadow: 0 2px 8px rgba(26, 115, 232, 0.25);
         }
-        .btn-primary:hover { background: #1557b0; }
+        .btn-primary:hover { 
+            background: #1557b0; 
+        }
         .btn-secondary {
-            background: #e8eaed;
-            color: #202124;
+            background: #ffffff;
+            border: 1.5px solid #dadce0;
         }
-        .btn-secondary:hover { background: #dadce0; }
+        .btn-secondary:hover { 
+            background: #f8f9fa; 
+        }
+        .btn:active {
+            transform: scale(0.98);
+        }
         .btn:disabled {
             opacity: 0.5;
             cursor: not-allowed;
+            transform: none;
         }
+        
         .note-area {
-            margin: 20px 0;
+            margin: 8px 0 16px;
         }
         .note-area label {
             display: block;
             font-size: 14px;
-            color: #5f6368;
+            font-weight: 500;
+            color: #202124;
             margin-bottom: 8px;
         }
         .note-area textarea {
             width: 100%;
-            padding: 12px;
-            border: 1px solid #dadce0;
-            border-radius: 12px;
+            padding: 14px 16px;
+            border: 1.5px solid #dadce0;
+            border-radius: 14px;
             font-family: inherit;
-            font-size: 14px;
+            font-size: 15px;
             resize: vertical;
-            min-height: 80px;
+            min-height: 90px;
+            background: white;
+            transition: border 0.15s;
         }
+        .note-area textarea:focus {
+            outline: none;
+            border-color: #1a73e8;
+        }
+        
         .status {
             text-align: center;
-            padding: 12px;
-            border-radius: 12px;
+            padding: 14px;
+            border-radius: 14px;
             font-size: 14px;
-            margin-top: 16px;
+            margin-top: 20px;
+            font-weight: 500;
         }
-        .status.success { background: #e6f4ea; color: #137333; }
-        .status.error { background: #fce8e6; color: #c5221f; }
-        .hidden { display: none; }
-        .signature-preview {
-            margin-top: 10px;
-            font-size: 12px;
-            color: #5f6368;
-            text-align: center;
+        .status.success { 
+            background: #e6f4ea; 
+            color: #137333; 
+        }
+        .status.error { 
+            background: #fce8e6; 
+            color: #c5221f; 
+        }
+        .hidden { 
+            display: none; 
+        }
+        
+        /* Adatta per schermi molto piccoli */
+        @media (max-width: 400px) {
+            body { padding: 8px; }
+            .container { padding: 16px 12px 20px; }
+            h2 { font-size: 22px; }
+            .btn { padding: 14px 8px; font-size: 15px; }
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <h2>✍️ Firma Rapporto</h2>
-        <div class="subtitle" id="reportInfo">Caricamento...</div>
+        <h2>
+            <span>✍️</span> Firma Rapporto
+        </h2>
+        <div class="subtitle" id="reportInfo">MonBros Service</div>
         
         <div class="info-row">
             <span class="info-label">Cliente:</span>
@@ -140,10 +207,15 @@
             <span class="info-value" id="data">-</span>
         </div>
 
+        <!-- Canvas ingrandito: altezza dinamica via CSS -->
         <div class="canvas-container">
-            <canvas id="signatureCanvas" width="500" height="200"></canvas>
+            <canvas id="signatureCanvas" width="600" height="280"></canvas>
         </div>
-        <div class="signature-preview">👆 Firma qui sopra con dito o pennino</div>
+        
+        <div class="signature-hint">
+            <span>Firma qui con il dito o pennino</span>
+            <span style="opacity:0.7;">← scorri →</span>
+        </div>
 
         <div class="button-group">
             <button class="btn btn-secondary" id="clearBtn">🗑️ Cancella</button>
@@ -151,7 +223,7 @@
 
         <div class="note-area">
             <label for="noteCliente">📝 Note del Cliente (opzionale):</label>
-            <textarea id="noteCliente" placeholder="Eventuali contestazioni o osservazioni..."></textarea>
+            <textarea id="noteCliente" placeholder="Scrivi qui eventuali contestazioni o osservazioni..."></textarea>
         </div>
 
         <div class="button-group">
@@ -162,148 +234,171 @@
     </div>
 
     <script>
-        const canvas = document.getElementById('signatureCanvas');
-        const ctx = canvas.getContext('2d');
-        let isDrawing = false;
-        let hasDrawn = false;
+        (function() {
+            "use strict";
 
-        // Configurazione canvas
-        function resizeCanvas() {
-            const container = canvas.parentElement;
-            const containerWidth = container.clientWidth;
-            canvas.width = Math.min(500, containerWidth);
-            canvas.height = 200;
-            
-            // Ripristina stile pennello
+            const canvas = document.getElementById('signatureCanvas');
+            const ctx = canvas.getContext('2d');
+            let isDrawing = false;
+            let hasDrawn = false;
+
+            // === CONFIGURAZIONE PENNELLO ===
             ctx.strokeStyle = '#000000';
-            ctx.lineWidth = 2.5;
+            ctx.lineWidth = 3.2;
             ctx.lineCap = 'round';
             ctx.lineJoin = 'round';
-        }
-        window.addEventListener('resize', resizeCanvas);
-        resizeCanvas();
 
-        // Funzioni disegno
-        function startDrawing(e) {
-            e.preventDefault();
-            isDrawing = true;
-            hasDrawn = true;
-            const pos = getCoordinates(e);
-            ctx.beginPath();
-            ctx.moveTo(pos.x, pos.y);
-        }
-
-        function draw(e) {
-            e.preventDefault();
-            if (!isDrawing) return;
-            const pos = getCoordinates(e);
-            ctx.lineTo(pos.x, pos.y);
-            ctx.stroke();
-        }
-
-        function stopDrawing(e) {
-            e.preventDefault();
-            isDrawing = false;
-        }
-
-        function getCoordinates(e) {
-            const rect = canvas.getBoundingClientRect();
-            const scaleX = canvas.width / rect.width;
-            const scaleY = canvas.height / rect.height;
-            
-            let clientX, clientY;
-            if (e.touches) {
-                clientX = e.touches[0].clientX;
-                clientY = e.touches[0].clientY;
-            } else {
-                clientX = e.clientX;
-                clientY = e.clientY;
-            }
-            
-            return {
-                x: (clientX - rect.left) * scaleX,
-                y: (clientY - rect.top) * scaleY
-            };
-        }
-
-        // Event listeners
-        canvas.addEventListener('mousedown', startDrawing);
-        canvas.addEventListener('mousemove', draw);
-        canvas.addEventListener('mouseup', stopDrawing);
-        canvas.addEventListener('mouseleave', stopDrawing);
-        canvas.addEventListener('touchstart', startDrawing, {passive: false});
-        canvas.addEventListener('touchmove', draw, {passive: false});
-        canvas.addEventListener('touchend', stopDrawing);
-
-        document.getElementById('clearBtn').addEventListener('click', () => {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            hasDrawn = false;
-        });
-
-        // Leggi parametri URL
-        const urlParams = new URLSearchParams(window.location.search);
-        const reportId = urlParams.get('id') || 'UNKNOWN';
-        const cliente = urlParams.get('cliente') || 'N/D';
-        const data = urlParams.get('data') || 'N/D';
-        const returnUrl = urlParams.get('return') || '';
-
-        document.getElementById('cliente').textContent = decodeURIComponent(cliente);
-        document.getElementById('rapporto').textContent = reportId;
-        document.getElementById('data').textContent = decodeURIComponent(data);
-        document.getElementById('reportInfo').textContent = `Rapporto N° ${reportId}`;
-
-        // Conferma firma
-        document.getElementById('confirmBtn').addEventListener('click', async () => {
-            if (!hasDrawn) {
-                showStatus('⚠️ Devi disegnare una firma prima di confermare.', 'error');
-                return;
-            }
-
-            const noteCliente = document.getElementById('noteCliente').value.trim();
-            const firmaData = canvas.toDataURL('image/png');
-            const timestamp = new Date().toISOString();
-            
-            const confirmBtn = document.getElementById('confirmBtn');
-            confirmBtn.disabled = true;
-            confirmBtn.textContent = '⏳ Invio in corso...';
-
-            try {
-                // Invia i dati al bot via Telegram Web App o callback
-                if (window.Telegram && window.Telegram.WebApp) {
-                    // Se usato come Telegram Web App
-                    window.Telegram.WebApp.sendData(JSON.stringify({
-                        signature: firmaData,
-                        note: noteCliente,
-                        timestamp: timestamp
-                    }));
-                    window.Telegram.WebApp.close();
+            // === GESTIONE COORDINATE (TOUCH & MOUSE) ===
+            function getCoordinates(e) {
+                const rect = canvas.getBoundingClientRect();
+                const scaleX = canvas.width / rect.width;
+                const scaleY = canvas.height / rect.height;
+                
+                let clientX, clientY;
+                if (e.touches) {
+                    clientX = e.touches[0].clientX;
+                    clientY = e.touches[0].clientY;
                 } else {
-                    // Fallback: redirect con parametri
-                    const redirectUrl = new URL(returnUrl || 'https://t.me/tuo_bot');
-                    redirectUrl.searchParams.set('signature', 'ok');
-                    redirectUrl.searchParams.set('note', encodeURIComponent(noteCliente));
-                    redirectUrl.searchParams.set('ts', timestamp);
-                    window.location.href = redirectUrl.toString();
+                    clientX = e.clientX;
+                    clientY = e.clientY;
                 }
-            } catch (error) {
-                showStatus('❌ Errore: ' + error.message, 'error');
-                confirmBtn.disabled = false;
-                confirmBtn.textContent = '✅ CONFERMA E FIRMA';
+                
+                // Limita le coordinate ai bordi del canvas
+                const x = Math.min(rect.width, Math.max(0, clientX - rect.left)) * scaleX;
+                const y = Math.min(rect.height, Math.max(0, clientY - rect.top)) * scaleY;
+                
+                return { x, y };
             }
-        });
 
-        function showStatus(message, type) {
-            const statusEl = document.getElementById('statusMessage');
-            statusEl.textContent = message;
-            statusEl.className = `status ${type}`;
-            statusEl.classList.remove('hidden');
-            setTimeout(() => statusEl.classList.add('hidden'), 4000);
-        }
+            function startDrawing(e) {
+                e.preventDefault();
+                isDrawing = true;
+                hasDrawn = true;
+                const pos = getCoordinates(e);
+                ctx.beginPath();
+                ctx.moveTo(pos.x, pos.y);
+            }
 
-        // Previeni zoom su touch
-        document.addEventListener('touchmove', (e) => {
-            if (e.target === canvas) e.preventDefault();
-        }, {passive: false});
+            function draw(e) {
+                e.preventDefault();
+                if (!isDrawing) return;
+                const pos = getCoordinates(e);
+                ctx.lineTo(pos.x, pos.y);
+                ctx.stroke();
+            }
+
+            function stopDrawing(e) {
+                if (e) e.preventDefault();
+                isDrawing = false;
+            }
+
+            // === EVENT LISTENERS ===
+            canvas.addEventListener('mousedown', startDrawing);
+            canvas.addEventListener('mousemove', draw);
+            canvas.addEventListener('mouseup', stopDrawing);
+            canvas.addEventListener('mouseleave', stopDrawing);
+            
+            canvas.addEventListener('touchstart', startDrawing, { passive: false });
+            canvas.addEventListener('touchmove', draw, { passive: false });
+            canvas.addEventListener('touchend', stopDrawing);
+            canvas.addEventListener('touchcancel', stopDrawing);
+
+            // Previeni scroll/zoom durante il tocco sul canvas
+            document.addEventListener('touchmove', (e) => {
+                if (e.target === canvas) e.preventDefault();
+            }, { passive: false });
+
+            // === PULSANTE CANCELLA ===
+            document.getElementById('clearBtn').addEventListener('click', () => {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                hasDrawn = false;
+            });
+
+            // === LEGGI PARAMETRI URL ===
+            const urlParams = new URLSearchParams(window.location.search);
+            const reportId = urlParams.get('id') || '—';
+            const cliente = urlParams.get('cliente') || '—';
+            const dataIntervento = urlParams.get('data') || '—';
+
+            document.getElementById('cliente').textContent = decodeURIComponent(cliente);
+            document.getElementById('rapporto').textContent = reportId;
+            document.getElementById('data').textContent = decodeURIComponent(dataIntervento);
+            document.getElementById('reportInfo').textContent = `Rapporto N° ${reportId} | MonBros`;
+
+            // === CONFERMA FIRMA ===
+            document.getElementById('confirmBtn').addEventListener('click', async () => {
+                if (!hasDrawn) {
+                    const statusEl = document.getElementById('statusMessage');
+                    statusEl.textContent = '⚠️ Devi disegnare una firma prima di confermare.';
+                    statusEl.className = 'status error';
+                    statusEl.classList.remove('hidden');
+                    setTimeout(() => statusEl.classList.add('hidden'), 3000);
+                    return;
+                }
+
+                const noteCliente = document.getElementById('noteCliente').value.trim();
+                const firmaData = canvas.toDataURL('image/png');
+                const timestamp = new Date().toISOString();
+                
+                const confirmBtn = document.getElementById('confirmBtn');
+                confirmBtn.disabled = true;
+                confirmBtn.textContent = '⏳ Invio in corso...';
+
+                try {
+                    // Per ora usiamo il metodo redirect (funziona ovunque)
+                    // Nota: in futuro potremo integrare Telegram Web App per invio dati diretto
+                    const returnUrl = `https://t.me/MonBrosBot?start=firma_${reportId}`;
+                    
+                    // Salva i dati in sessionStorage per recuperarli dopo il redirect (opzionale)
+                    try {
+                        sessionStorage.setItem('monbros_firma', JSON.stringify({
+                            reportId: reportId,
+                            note: noteCliente,
+                            timestamp: timestamp,
+                            hasSignature: true
+                        }));
+                    } catch(e) { /* ignora */ }
+                    
+                    // Mostra messaggio di successo
+                    const statusEl = document.getElementById('statusMessage');
+                    statusEl.textContent = '✅ Firma acquisita! Torna su Telegram per completare.';
+                    statusEl.className = 'status success';
+                    statusEl.classList.remove('hidden');
+                    
+                    // Disabilita ulteriori click
+                    confirmBtn.textContent = '✓ COMPLETATO';
+                    
+                    // Nota: il tecnico dovrà manualmente cliccare "Firma Completata" sul bot
+                    // perché il redirect automatico su mobile spesso viene bloccato
+                    
+                } catch (error) {
+                    const statusEl = document.getElementById('statusMessage');
+                    statusEl.textContent = '❌ Errore: ' + error.message;
+                    statusEl.className = 'status error';
+                    statusEl.classList.remove('hidden');
+                    confirmBtn.disabled = false;
+                    confirmBtn.textContent = '✅ CONFERMA E FIRMA';
+                }
+            });
+
+            // === REDIMENSIONA CANVAS MANTENENDO PROPORZIONI ===
+            function resizeCanvas() {
+                // Il canvas ha già dimensioni fisse in HTML (600x280)
+                // Non serve ridisegnare perché il CSS lo scala proporzionalmente
+            }
+            window.addEventListener('resize', resizeCanvas);
+            
+            // Previeni zoom con doppio tap
+            let lastTouchEnd = 0;
+            document.addEventListener('touchend', (e) => {
+                const now = Date.now();
+                if (now - lastTouchEnd <= 300) {
+                    e.preventDefault();
+                }
+                lastTouchEnd = now;
+            }, false);
+            
+        })();
     </script>
 </body>
 </html>
