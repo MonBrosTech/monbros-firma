@@ -163,10 +163,18 @@
 
         <div id="statusMessage" class="status"></div>
         
-        <div id="telegramSection" class="telegram-section">
-            <p>✅ Firma caricata con successo!</p>
-            <a id="telegramLink" href="#" class="btn btn-telegram">📱 TORNA AL BOT TELEGRAM</a>
-            <p style="font-size:12px;color:#5f6368;margin-top:8px;">Clicca il pulsante per tornare al bot e completare il report.</p>
+        <div id="resultSection" class="result-section" style="display:none;">
+            <p style="font-weight:600;color:#137333;">✅ Firma caricata con successo!</p>
+            
+            <div style="background:#f8f9fa;border:1px solid #dadce0;border-radius:12px;padding:12px;margin:12px 0;word-break:break-all;">
+                <p style="font-size:13px;color:#5f6368;margin-bottom:6px;">📎 <strong>Link della firma:</strong></p>
+                <a id="firmaUrl" href="#" target="_blank" style="font-size:13px;color:#1a73e8;"></a>
+            </div>
+            
+            <button class="btn btn-secondary" id="copyBtn" style="width:100%;margin-bottom:12px;">📋 Copia link</button>
+            
+            <a id="telegramLink" href="#" class="btn btn-telegram" style="display:block;width:100%;text-align:center;">📱 TORNA AL BOT TELEGRAM</a>
+            <p style="font-size:12px;color:#5f6368;margin-top:8px;text-align:center;">1. Copia il link della firma<br>2. Torna al bot e incollalo quando richiesto</p>
         </div>
     </div>
 
