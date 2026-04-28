@@ -87,7 +87,8 @@
         .btn-primary { background: #1a73e8; color: white; }
         .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
         .btn-secondary { background: #ffffff; border: 1.5px solid #dadce0; color: #202124; }
-        .btn-telegram { background: #0088cc; color: white; margin-top: 12px; display: block; width: 100%; }
+        .btn-copy { background: #e8f0fe; color: #1a73e8; border: 1.5px solid #1a73e8; width: 100%; margin-bottom: 12px; }
+        .btn-telegram { background: #0088cc; color: white; display: block; width: 100%; margin-top: 8px; }
         
         .note-area { margin: 8px 0 16px; }
         .note-area label { display: block; font-size: 14px; font-weight: 500; color: #202124; margin-bottom: 8px; }
@@ -116,9 +117,18 @@
         .status.error { background: #fce8e6; color: #c5221f; display: block; }
         .status.loading { background: #e8f0fe; color: #1a73e8; display: block; }
         
-        .telegram-section { display: none; margin-top: 20px; text-align: center; }
-        .telegram-section.show { display: block; }
-        .telegram-section p { font-size: 15px; color: #202124; margin-bottom: 12px; }
+        .result-section { margin-top: 20px; text-align: center; display: none; }
+        .result-section.show { display: block; }
+        .link-box {
+            background: #f8f9fa;
+            border: 1px solid #dadce0;
+            border-radius: 12px;
+            padding: 12px;
+            margin: 12px 0;
+            word-break: break-all;
+        }
+        .link-box p { font-size: 13px; color: #5f6368; margin-bottom: 6px; }
+        .link-box a { font-size: 13px; color: #1a73e8; }
     </style>
 </head>
 <body>
@@ -163,18 +173,16 @@
 
         <div id="statusMessage" class="status"></div>
         
-        <div id="resultSection" class="result-section" style="display:none;">
+        <div id="resultSection" class="result-section">
             <p style="font-weight:600;color:#137333;">✅ Firma caricata con successo!</p>
             
-            <div style="background:#f8f9fa;border:1px solid #dadce0;border-radius:12px;padding:12px;margin:12px 0;word-break:break-all;">
-                <p style="font-size:13px;color:#5f6368;margin-bottom:6px;">📎 <strong>Link della firma:</strong></p>
-                <a id="firmaUrl" href="#" target="_blank" style="font-size:13px;color:#1a73e8;"></a>
+            <div class="link-box">
+                <p>📎 <strong>Link della firma:</strong></p>
+                <a id="firmaUrl" href="#" target="_blank"></a>
             </div>
             
-            <button class="btn btn-secondary" id="copyBtn" style="width:100%;margin-bottom:12px;">📋 Copia link</button>
-            
-            <a id="telegramLink" href="#" class="btn btn-telegram" style="display:block;width:100%;text-align:center;">📱 TORNA AL BOT TELEGRAM</a>
-            <p style="font-size:12px;color:#5f6368;margin-top:8px;text-align:center;">1. Copia il link della firma<br>2. Torna al bot e incollalo quando richiesto</p>
+            <button class="btn btn-copy" id="copyBtn">📋 Copia link</button>
+            <p style="font-size:12px;color:#5f6368;margin-bottom:8px;">1. Copia il link della firma<br>2. Torna al bot e incollalo quando richiesto</p>
         </div>
     </div>
 
@@ -182,11 +190,7 @@
         (function() {
             "use strict";
 
-            // ============================================================
-            // CONFIGURAZIONE
-            // ============================================================
             const API_URL = 'https://monbros-api.vercel.app/api/upload-firma';
-            const BOT_USERNAME = 'mbl_report_bot';  // Username del bot (senza @)
 
             const canvas = document.getElementById('signatureCanvas');
             const ctx = canvas.getContext('2d');
@@ -258,9 +262,6 @@
                 hideStatus();
             });
 
-            // ============================================================
-            // PARAMETRI URL
-            // ============================================================
             const urlParams = new URLSearchParams(window.location.search);
             const reportId = urlParams.get('id') || '—';
             const cliente = urlParams.get('cliente') || '—';
@@ -278,8 +279,7 @@
             }
 
             function hideStatus() {
-                const statusEl = document.getElementById('statusMessage');
-                statusEl.className = 'status';
+                document.getElementById('statusMessage').className = 'status';
             }
 
             // ============================================================
@@ -313,21 +313,16 @@
                     const result = await response.json();
 
                     if (result.success) {
-                        // Mostra il pulsante per tornare al bot Telegram
-                        const deepLink = `https://t.me/${BOT_USERNAME}?start=firma_${reportId}_${encodeURIComponent(result.url)}_${encodeURIComponent(noteCliente || 'nessuna')}`;
-                        
-                        document.getElementById('telegramLink').href = deepLink;
-                        document.getElementById('telegramSection').classList.add('show');
+                        document.getElementById('firmaUrl').textContent = result.url;
+                        document.getElementById('firmaUrl').href = result.url;
+                        document.getElementById('resultSection').classList.add('show');
                         document.getElementById('confirmBtn').style.display = 'none';
                         
                         showStatus('✅ Firma caricata con successo!', 'success');
                         confirmBtn.textContent = '✅ COMPLETATO';
                         
-                        // Salva note in sessionStorage come backup
                         if (noteCliente) {
-                            try {
-                                sessionStorage.setItem('monbros_note_' + reportId, noteCliente);
-                            } catch(e) {}
+                            try { sessionStorage.setItem('monbros_note_' + reportId, noteCliente); } catch(e) {}
                         }
                     } else {
                         showStatus('❌ Errore: ' + (result.error || 'Sconosciuto'), 'error');
@@ -336,11 +331,39 @@
                     }
                 } catch (error) {
                     console.error('Errore:', error);
-                    showStatus('❌ Errore di connessione: ' + error.message, 'error');
+                    showStatus('❌ Errore di connessione', 'error');
                     confirmBtn.disabled = false;
                     confirmBtn.textContent = '🔄 RIPROVA';
                 }
             });
+
+            // ============================================================
+            // PULSANTE COPIA LINK
+            // ============================================================
+            document.getElementById('copyBtn').addEventListener('click', () => {
+                const urlText = document.getElementById('firmaUrl').textContent;
+                const copyBtn = document.getElementById('copyBtn');
+                
+                if (navigator.clipboard) {
+                    navigator.clipboard.writeText(urlText).then(() => {
+                        copyBtn.textContent = '✅ Copiato!';
+                        setTimeout(() => { copyBtn.textContent = '📋 Copia link'; }, 2000);
+                    }).catch(() => {
+                        selectText('firmaUrl');
+                    });
+                } else {
+                    selectText('firmaUrl');
+                }
+            });
+
+            function selectText(elementId) {
+                const el = document.getElementById(elementId);
+                const range = document.createRange();
+                range.selectNodeContents(el);
+                const selection = window.getSelection();
+                selection.removeAllRanges();
+                selection.addRange(range);
+            }
 
             let lastTouchEnd = 0;
             document.addEventListener('touchend', (e) => {
